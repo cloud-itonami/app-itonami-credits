@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-credits-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCredits",
+  "ontologySha256": "0d217e8ca769b3ac69b4c28ac85e105338a044387a7a8eb803caf334aff83b83",
+  "ontologyMetadataSha256": "2570200d0d4b510b02c8bf87b70718bd1169d76e4e70425a597b2296d53b4b6d",
+  "sdkTreeSha256": "a25dfcaf234f25f1363063069d0aa26e35ed048ecc578a72984b972b23523d5f",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "f9d78c6d50157c99c2eb62df7468dcecd39035353cc3d5082670665121773ff7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "89dc4c1ecb5cc760c02dfefe286ddc7d62c481d284e0fa63fbdcb55001138562"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "08339d3b94ee60c1aeb261e601cbc2976f420cc787ae7900c01ce150cb449746"
+    },
+    {
+      "path": "sdk/ontology/actions/authenticateWallet.ts",
+      "sha256": "9345e98b18af18312a056cfadaad61f3d3241cc338f1a8b65595d830d956ebd2"
+    },
+    {
+      "path": "sdk/ontology/actions/blacklistAccount.ts",
+      "sha256": "0cfbb2e524e5c33679d985c5d42e713328ae60aab38ac2bd9954ba7b9e8fd02a"
+    },
+    {
+      "path": "sdk/ontology/actions/enableRoute.ts",
+      "sha256": "457f6e85fe285dd4e99b3364cf32ab41ddd5f5d247850185a6ecdf9b1f063da7"
+    },
+    {
+      "path": "sdk/ontology/actions/issueStablecoin.ts",
+      "sha256": "d519f2b02de6b725109f8b59d6af014896d5ff94ff764afea3018081870b216b"
+    },
+    {
+      "path": "sdk/ontology/actions/publishMembrane.ts",
+      "sha256": "a54d08f51041ce446730d95444e213ec311bbd3d00a723705f50500e3f2f6f3b"
+    },
+    {
+      "path": "sdk/ontology/actions/syncRegistry.ts",
+      "sha256": "797861f65847ab4cc380064f7541302bb298836343db70471872572e4e4e51ec"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "fd026597fb76090353d4ff85f3aaf42a8ee3370b684003e985742b9465527409"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "d0a4781a73fc75f16df33dae1de7805d69f059fca0d469d6633d3881a138e6bb"
+    },
+    {
+      "path": "sdk/ontology/objects/CreditAccount.ts",
+      "sha256": "7a97ee56d667ecbcb15f34591756f31b5adbe4c3ec24b389876e14764da22959"
+    },
+    {
+      "path": "sdk/ontology/objects/CreditRoute.ts",
+      "sha256": "8a3a44088b4db1b58e9069a9950743c44ff30271a767d8ef10ec65773d6e6654"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaRegistry.ts",
+      "sha256": "c855b276d58e1cf85fa17955428dc351b32519afeb15b104f59fd8c6fc01e2d3"
+    },
+    {
+      "path": "sdk/ontology/objects/SiweSession.ts",
+      "sha256": "c7583074de2daf9ca689e8e8a2e024c9ca104c0ed6e5a8b2f16b04e0ec0e0390"
+    },
+    {
+      "path": "sdk/ontology/objects/StablecoinIssuance.ts",
+      "sha256": "81cf45f4427deea899423cc0195c5d725ad3c714e7585033cdd870e3fd24a85a"
+    },
+    {
+      "path": "sdk/ontology/objects/WasmMembrane.ts",
+      "sha256": "022e542a6ace0a06446d90dea9100059b682949576e898173a479a612ed8bf7d"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
