@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-credits
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.creditledger.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-credits")
+  (:iri-base "https://itonami.cloud/ns/credit-ledger#")
+
+  (class :credit-ledger/CreditAccount
+    (:extends [:kotoba/Resource])
+    (:implements [:credit-ledger/DomainGovernedArtifact])
+    (:primary-key :credit-ledger/entityId)
+    (:required [:credit-ledger/entityId :credit-ledger/walletAddress :credit-ledger/issuedBalance :credit-ledger/lockedBalance :credit-ledger/accountOpenedAt :credit-ledger/isBlacklisted])
+    (:invariant "A WASM membrane must carry a valid provenance hash and publication record before any route can invoke it.")
+    (:meaning "verification-boundary"))
+
+  (class :credit-ledger/StablecoinIssuance
+    (:extends [:kotoba/Resource])
+    (:implements [:credit-ledger/DomainGovernedArtifact])
+    (:primary-key :credit-ledger/entityId)
+    (:required [:credit-ledger/entityId :credit-ledger/issuanceTxHash :credit-ledger/mintAmount :credit-ledger/minterAddress :credit-ledger/issuedAt :credit-ledger/isRescuable])
+    (:invariant "No credit account mutation is permitted without a valid, unexpired SIWE session bound to the requesting wallet's chain ID.")
+    (:meaning "access-control"))
+
+  (class :credit-ledger/SiweSession
+    (:extends [:kotoba/Resource])
+    (:implements [:credit-ledger/DomainGovernedArtifact])
+    (:primary-key :credit-ledger/entityId)
+    (:required [:credit-ledger/entityId :credit-ledger/nonce :credit-ledger/chainId :credit-ledger/issuedAt :credit-ledger/expiresAt :credit-ledger/isValid])
+    (:invariant "Issuance records are immutable once written; rescission is modeled as a separate compensating entry, not a mutation.")
+    (:meaning "append-only-record"))
+
+  (class :credit-ledger/WasmMembrane
+    (:extends [:kotoba/Resource])
+    (:implements [:credit-ledger/DomainGovernedArtifact])
+    (:primary-key :credit-ledger/entityId)
+    (:required [:credit-ledger/entityId :credit-ledger/membraneId :credit-ledger/sourceCommit :credit-ledger/buildTimestamp :credit-ledger/isPublished :credit-ledger/provenanceHash])
+    (:invariant "Every enabled route must resolve to a published membrane; disabled routes must reject all incoming requests.")
+    (:meaning "request-routing"))
+
+  (class :credit-ledger/CreditRoute
+    (:extends [:kotoba/Resource])
+    (:implements [:credit-ledger/DomainGovernedArtifact])
+    (:primary-key :credit-ledger/entityId)
+    (:required [:credit-ledger/entityId :credit-ledger/routePath :credit-ledger/handlerModule :credit-ledger/isEnabled :credit-ledger/lastDeployedAt :credit-ledger/requestCount])
+    (:invariant "The Kotoba registry hash must match the aggregate of all indexed membrane provenance hashes at sync time.")
+    (:meaning "index-integrity"))
+
+  (class :credit-ledger/KotobaRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:credit-ledger/DomainGovernedArtifact])
+    (:primary-key :credit-ledger/entityId)
+    (:required [:credit-ledger/entityId :credit-ledger/registryVersion :credit-ledger/componentCount :credit-ledger/lastSyncedAt :credit-ledger/isLocked :credit-ledger/registryHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The Kotoba TypeScript registry that indexes credit ledger components and their S-form specifications."))
+
+  (relation :credit-ledger/accountHasIssuance
+    (:from :credit-ledger/CreditAccount)
+    (:to :credit-ledger/StablecoinIssuance)
+    (:foreign-key :credit-ledger/entityId))
+
+  (relation :credit-ledger/sessionAuthenticatesAccount
+    (:from :credit-ledger/SiweSession)
+    (:to :credit-ledger/CreditAccount)
+    (:foreign-key :credit-ledger/entityId))
+
+  (relation :credit-ledger/membraneVerifiesRoute
+    (:from :credit-ledger/WasmMembrane)
+    (:to :credit-ledger/CreditRoute)
+    (:foreign-key :credit-ledger/entityId))
+
+  (relation :credit-ledger/routeServesAccount
+    (:from :credit-ledger/CreditRoute)
+    (:to :credit-ledger/CreditAccount)
+    (:foreign-key :credit-ledger/entityId))
+
+  (relation :credit-ledger/registryIndexesMembrane
+    (:from :credit-ledger/KotobaRegistry)
+    (:to :credit-ledger/WasmMembrane)
+    (:foreign-key :credit-ledger/entityId))
+
+  (action :credit-ledger/issue-stablecoin
+    (:target :credit-ledger/StablecoinIssuance)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mint new stablecoin tokens to a credit account via the MasterMinter contract."))
+
+  (action :credit-ledger/authenticate-wallet
+    (:target :credit-ledger/SiweSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new SIWE session for wallet-based authentication to the credit ledger."))
+
+  (action :credit-ledger/publish-membrane
+    (:target :credit-ledger/WasmMembrane)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publish a compiled WASM membrane artifact with provenance and publication metadata."))
+
+  (action :credit-ledger/enable-route
+    (:target :credit-ledger/CreditRoute)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activate a credit ledger route for serving requests."))
+
+  (action :credit-ledger/sync-registry
+    (:target :credit-ledger/KotobaRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synchronize the Kotoba registry with the latest component definitions."))
+
+  (action :credit-ledger/blacklist-account
+    (:target :credit-ledger/CreditAccount)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface."))
+
+)
