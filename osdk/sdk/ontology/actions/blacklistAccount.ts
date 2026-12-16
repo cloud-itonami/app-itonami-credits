@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace blacklistAccount {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accountOpenedAt: {
-      displayName: 'AccountOpenedAt';
+    balanceUsdc: {
+      displayName: 'BalanceUsdc';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    blacklisted: {
+      displayName: 'Blacklisted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,23 +59,17 @@ export namespace blacklistAccount {
       nullable: false;
       type: 'string';
     };
-    isBlacklisted: {
-      displayName: 'IsBlacklisted';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    issuedBalance: {
-      displayName: 'IssuedBalance';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    lockedBalance: {
-      displayName: 'LockedBalance';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +92,14 @@ export namespace blacklistAccount {
   };
 
   /**
-   * Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface.
+   * Marks a credit account as blacklisted, preventing further issuance or transfers.
    */
   export interface Params {
-    readonly accountOpenedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly balanceUsdc: ActionParam.PrimitiveType<'double'>;
+
+    readonly blacklisted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +111,9 @@ export namespace blacklistAccount {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isBlacklisted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly issuedBalance: ActionParam.PrimitiveType<'double'>;
-
-    readonly lockedBalance: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace blacklistAccount {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface.
+     * Marks a credit account as blacklisted, preventing further issuance or transfers.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: blacklistAccount.Params,
@@ -132,21 +140,22 @@ export namespace blacklistAccount {
 }
 
 /**
- * Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface.
+ * Marks a credit account as blacklisted, preventing further issuance or transfers.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [accountOpenedAt]
+ * @param {ActionParam.PrimitiveType<"double">} balanceUsdc
+ * @param {ActionParam.PrimitiveType<"boolean">} blacklisted
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isBlacklisted]
- * @param {ActionParam.PrimitiveType<"double">} issuedBalance
- * @param {ActionParam.PrimitiveType<"double">} lockedBalance
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} walletAddress
@@ -154,7 +163,7 @@ export namespace blacklistAccount {
 export interface blacklistAccount extends ActionDefinition<blacklistAccount.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'blacklistAccount';
-    description: 'Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface.';
+    description: 'Marks a credit account as blacklisted, preventing further issuance or transfers.';
     displayName: 'Blacklist Account';
     modifiedEntities: {
       CreditAccount: {

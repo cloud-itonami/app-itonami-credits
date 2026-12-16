@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enableRoute {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -19,6 +25,12 @@ export namespace enableRoute {
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    enabled: {
+      displayName: 'Enabled';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
@@ -41,32 +53,32 @@ export namespace enableRoute {
       nullable: false;
       type: 'string';
     };
-    handlerModule: {
-      displayName: 'HandlerModule';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isEnabled: {
-      displayName: 'IsEnabled';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastDeployedAt: {
-      displayName: 'LastDeployedAt';
+    lastToggledAt: {
+      displayName: 'LastToggledAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    requestCount: {
-      displayName: 'RequestCount';
+    maxTransferUsdc: {
+      displayName: 'MaxTransferUsdc';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    routePath: {
-      displayName: 'RoutePath';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    routeName: {
+      displayName: 'RouteName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +98,16 @@ export namespace enableRoute {
   };
 
   /**
-   * Activate a credit ledger route for serving requests.
+   * Toggles a credit route to enabled or disabled state.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly enabled: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -99,15 +115,15 @@ export namespace enableRoute {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly handlerModule: ActionParam.PrimitiveType<'string'>;
+    readonly lastToggledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly isEnabled: ActionParam.PrimitiveType<'boolean'>;
+    readonly maxTransferUsdc: ActionParam.PrimitiveType<'double'>;
 
-    readonly lastDeployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requestCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly routePath: ActionParam.PrimitiveType<'string'>;
+    readonly routeName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace enableRoute {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activate a credit ledger route for serving requests.
+     * Toggles a credit route to enabled or disabled state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enableRoute.Params,
@@ -132,30 +148,32 @@ export namespace enableRoute {
 }
 
 /**
- * Activate a credit ledger route for serving requests.
+ * Toggles a credit route to enabled or disabled state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"boolean">} enabled
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} handlerModule
- * @param {ActionParam.PrimitiveType<"boolean">} isEnabled
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastDeployedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [requestCount]
- * @param {ActionParam.PrimitiveType<"string">} routePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastToggledAt]
+ * @param {ActionParam.PrimitiveType<"double">} maxTransferUsdc
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} routeName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface enableRoute extends ActionDefinition<enableRoute.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enableRoute';
-    description: 'Activate a credit ledger route for serving requests.';
-    displayName: 'Enable Route';
+    description: 'Toggles a credit route to enabled or disabled state.';
+    displayName: 'Enable Credit Route';
     modifiedEntities: {
       CreditRoute: {
         created: true;

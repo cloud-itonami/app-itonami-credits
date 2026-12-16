@@ -3,7 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { StablecoinIssuance } from './StablecoinIssuance.js';
 import type { SiweSession } from './SiweSession.js';
-import type { CreditRoute } from './CreditRoute.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +20,24 @@ import type {
 
 export namespace CreditAccount {
   export type PropertyKeys =
-    | 'accountOpenedAt'
+    | 'balanceUsdc'
+    | 'blacklisted'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isBlacklisted'
-    | 'issuedBalance'
-    | 'lockedBalance'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'walletAddress';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly issuances: StablecoinIssuance.ObjectSet;
-    readonly route: $SingleLinkAccessor<CreditRoute>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly session: $SingleLinkAccessor<SiweSession>;
   }
 
@@ -42,9 +45,21 @@ export namespace CreditAccount {
     /**
      *   property status: active
      *
-     *   display name: 'AccountOpenedAt'
+     *   display name: 'BalanceUsdc'
      */
-    readonly accountOpenedAt: $PropType['timestamp'] | undefined;
+    readonly balanceUsdc: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Blacklisted'
+     */
+    readonly blacklisted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,21 +93,15 @@ export namespace CreditAccount {
     /**
      *   property status: active
      *
-     *   display name: 'IsBlacklisted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isBlacklisted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedBalance'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly issuedBalance: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LockedBalance'
-     */
-    readonly lockedBalance: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +150,7 @@ export interface CreditAccount extends $ObjectTypeDefinition {
     strictProps: CreditAccount.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CreditAccount';
-    description: "A stablecoin-backed credit account tracked on the Itonami ledger, representing a wallet holder's issued balance.";
+    description: 'A wallet-bound account holding stablecoin credit balance within the Itonami ledger.';
     displayName: 'Credit Account';
     icon: {
       type: 'blueprint';
@@ -150,14 +159,15 @@ export interface CreditAccount extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       issuances: $ObjectMetadata.Link<StablecoinIssuance, true>;
-      route: $ObjectMetadata.Link<CreditRoute, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       session: $ObjectMetadata.Link<SiweSession, false>;
     };
     pluralDisplayName: '';
@@ -167,9 +177,21 @@ export interface CreditAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AccountOpenedAt'
+       *   display name: 'BalanceUsdc'
        */
-      accountOpenedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      balanceUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Blacklisted'
+       */
+      blacklisted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +225,15 @@ export interface CreditAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsBlacklisted'
+       *   display name: 'OntologyVerificationState'
        */
-      isBlacklisted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedBalance'
+       *   display name: 'RepositoryAnchorId'
        */
-      issuedBalance: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LockedBalance'
-       */
-      lockedBalance: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

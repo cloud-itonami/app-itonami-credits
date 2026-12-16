@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CreditAccount,
   CreditRoute,
+  RepositoryAnchor,
   KotobaRegistry,
+  SekaiShushuDomain,
   SiweSession,
   StablecoinIssuance,
   WasmMembrane,

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CreditAccount } from './CreditAccount.js';
+import type { CreditRoute } from './CreditRoute.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,38 @@ import type {
 
 export namespace StablecoinIssuance {
   export type PropertyKeys =
+    | 'amountUsdc'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRescuable'
-    | 'issuanceTxHash'
     | 'issuedAt'
-    | 'mintAmount'
-    | 'minterAddress'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly account: $SingleLinkAccessor<CreditAccount>;
+    readonly routes: CreditRoute.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AmountUsdc'
+     */
+    readonly amountUsdc: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +83,27 @@ export namespace StablecoinIssuance {
     /**
      *   property status: active
      *
-     *   display name: 'IsRescuable'
-     */
-    readonly isRescuable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IssuanceTxHash'
-     */
-    readonly issuanceTxHash: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IssuedAt'
      */
     readonly issuedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MintAmount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly mintAmount: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MinterAddress'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly minterAddress: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +146,7 @@ export interface StablecoinIssuance extends $ObjectTypeDefinition {
     strictProps: StablecoinIssuance.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StablecoinIssuance';
-    description: 'A minting event for the GCC stablecoin, tracked through the MasterMinter and MintController contracts.';
+    description: 'A minting event that issues GCC stablecoin tokens to a credit account.';
     displayName: 'Stablecoin Issuance';
     icon: {
       type: 'blueprint';
@@ -146,18 +155,31 @@ export interface StablecoinIssuance extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       account: $ObjectMetadata.Link<CreditAccount, false>;
+      routes: $ObjectMetadata.Link<CreditRoute, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AmountUsdc'
+       */
+      amountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +213,27 @@ export interface StablecoinIssuance extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRescuable'
-       */
-      isRescuable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IssuanceTxHash'
-       */
-      issuanceTxHash: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IssuedAt'
        */
       issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MintAmount'
+       *   display name: 'OntologyVerificationState'
        */
-      mintAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MinterAddress'
+       *   display name: 'RepositoryAnchorId'
        */
-      minterAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

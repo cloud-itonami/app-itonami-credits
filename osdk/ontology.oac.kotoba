@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.creditledger.ontology
+(ontology cloud.itonami.creditledgeritonami.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-credits")
-  (:iri-base "https://itonami.cloud/ns/credit-ledger#")
+  (:iri-base "https://itonami.cloud/ns/credit-ledger-itonami#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :credit-ledger/CreditAccount
+  (class :credit-ledger-itonami/CreditAccount
     (:extends [:kotoba/Resource])
-    (:implements [:credit-ledger/DomainGovernedArtifact])
-    (:primary-key :credit-ledger/entityId)
-    (:required [:credit-ledger/entityId :credit-ledger/walletAddress :credit-ledger/issuedBalance :credit-ledger/lockedBalance :credit-ledger/accountOpenedAt :credit-ledger/isBlacklisted])
-    (:invariant "A WASM membrane must carry a valid provenance hash and publication record before any route can invoke it.")
-    (:meaning "verification-boundary"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :credit-ledger-itonami/entityId)
+    (:required [:credit-ledger-itonami/entityId :credit-ledger-itonami/walletAddress :credit-ledger-itonami/balanceUsdc :credit-ledger-itonami/blacklisted])
+    (:invariant "A CreditAccount must have a non-empty walletAddress and balanceUsdc >= 0; blacklisted accounts must have no pending issuances.")
+    (:meaning "governed-entity"))
 
-  (class :credit-ledger/StablecoinIssuance
+  (class :credit-ledger-itonami/StablecoinIssuance
     (:extends [:kotoba/Resource])
-    (:implements [:credit-ledger/DomainGovernedArtifact])
-    (:primary-key :credit-ledger/entityId)
-    (:required [:credit-ledger/entityId :credit-ledger/issuanceTxHash :credit-ledger/mintAmount :credit-ledger/minterAddress :credit-ledger/issuedAt :credit-ledger/isRescuable])
-    (:invariant "No credit account mutation is permitted without a valid, unexpired SIWE session bound to the requesting wallet's chain ID.")
-    (:meaning "access-control"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :credit-ledger-itonami/entityId)
+    (:required [:credit-ledger-itonami/entityId :credit-ledger-itonami/amountUsdc :credit-ledger-itonami/issuedAt :credit-ledger-itonami/statusLabel])
+    (:invariant "An issuance must carry a validationDigest matching its executionMode admission; amountUsdc must be positive.")
+    (:meaning "governed-event"))
 
-  (class :credit-ledger/SiweSession
+  (class :credit-ledger-itonami/WasmMembrane
     (:extends [:kotoba/Resource])
-    (:implements [:credit-ledger/DomainGovernedArtifact])
-    (:primary-key :credit-ledger/entityId)
-    (:required [:credit-ledger/entityId :credit-ledger/nonce :credit-ledger/chainId :credit-ledger/issuedAt :credit-ledger/expiresAt :credit-ledger/isValid])
-    (:invariant "Issuance records are immutable once written; rescission is modeled as a separate compensating entry, not a mutation.")
-    (:meaning "append-only-record"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :credit-ledger-itonami/entityId)
+    (:required [:credit-ledger-itonami/entityId :credit-ledger-itonami/artifactName :credit-ledger-itonami/publicationDigest :credit-ledger-itonami/publishedAt])
+    (:invariant "A membrane must have a publicationDigest that matches its WASM binary; egressPermitted=false blocks all outbound calls.")
+    (:meaning "governed-artifact"))
 
-  (class :credit-ledger/WasmMembrane
+  (class :credit-ledger-itonami/SiweSession
     (:extends [:kotoba/Resource])
-    (:implements [:credit-ledger/DomainGovernedArtifact])
-    (:primary-key :credit-ledger/entityId)
-    (:required [:credit-ledger/entityId :credit-ledger/membraneId :credit-ledger/sourceCommit :credit-ledger/buildTimestamp :credit-ledger/isPublished :credit-ledger/provenanceHash])
-    (:invariant "Every enabled route must resolve to a published membrane; disabled routes must reject all incoming requests.")
-    (:meaning "request-routing"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :credit-ledger-itonami/entityId)
+    (:required [:credit-ledger-itonami/entityId :credit-ledger-itonami/nonce :credit-ledger-itonami/walletAddress :credit-ledger-itonami/sessionActive :credit-ledger-itonami/expiresAt])
+    (:invariant "A session must have a unique nonce and expiresAt > createdAt; sessionActive must be false when expiresAt has passed.")
+    (:meaning "governed-session"))
 
-  (class :credit-ledger/CreditRoute
+  (class :credit-ledger-itonami/CreditRoute
     (:extends [:kotoba/Resource])
-    (:implements [:credit-ledger/DomainGovernedArtifact])
-    (:primary-key :credit-ledger/entityId)
-    (:required [:credit-ledger/entityId :credit-ledger/routePath :credit-ledger/handlerModule :credit-ledger/isEnabled :credit-ledger/lastDeployedAt :credit-ledger/requestCount])
-    (:invariant "The Kotoba registry hash must match the aggregate of all indexed membrane provenance hashes at sync time.")
-    (:meaning "index-integrity"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :credit-ledger-itonami/entityId)
+    (:required [:credit-ledger-itonami/entityId :credit-ledger-itonami/routeName :credit-ledger-itonami/enabled :credit-ledger-itonami/maxTransferUsdc :credit-ledger-itonami/lastToggledAt])
+    (:invariant "A route must have maxTransferUsdc > 0; enabled routes must reference at least one WasmMembrane.")
+    (:meaning "governed-policy"))
 
-  (class :credit-ledger/KotobaRegistry
+  (class :credit-ledger-itonami/KotobaRegistry
     (:extends [:kotoba/Resource])
-    (:implements [:credit-ledger/DomainGovernedArtifact])
-    (:primary-key :credit-ledger/entityId)
-    (:required [:credit-ledger/entityId :credit-ledger/registryVersion :credit-ledger/componentCount :credit-ledger/lastSyncedAt :credit-ledger/isLocked :credit-ledger/registryHash])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The Kotoba TypeScript registry that indexes credit ledger components and their S-form specifications."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :credit-ledger-itonami/entityId)
+    (:required [:credit-ledger-itonami/entityId :credit-ledger-itonami/registryVersion :credit-ledger-itonami/artifactCount :credit-ledger-itonami/syncedAt :credit-ledger-itonami/syncSucceeded])
+    (:invariant "The registry artifactCount must equal the count of linked WasmMembrane entries; syncedAt must be >= publishedAt of the newest membrane.")
+    (:meaning "governed-index"))
 
-  (relation :credit-ledger/accountHasIssuance
-    (:from :credit-ledger/CreditAccount)
-    (:to :credit-ledger/StablecoinIssuance)
-    (:foreign-key :credit-ledger/entityId))
+  (relation :credit-ledger-itonami/accountHasIssuance
+    (:from :credit-ledger-itonami/CreditAccount)
+    (:to :credit-ledger-itonami/StablecoinIssuance)
+    (:foreign-key :credit-ledger-itonami/entityId))
 
-  (relation :credit-ledger/sessionAuthenticatesAccount
-    (:from :credit-ledger/SiweSession)
-    (:to :credit-ledger/CreditAccount)
-    (:foreign-key :credit-ledger/entityId))
+  (relation :credit-ledger-itonami/issuanceRoutesThrough
+    (:from :credit-ledger-itonami/StablecoinIssuance)
+    (:to :credit-ledger-itonami/CreditRoute)
+    (:foreign-key :credit-ledger-itonami/entityId))
 
-  (relation :credit-ledger/membraneVerifiesRoute
-    (:from :credit-ledger/WasmMembrane)
-    (:to :credit-ledger/CreditRoute)
-    (:foreign-key :credit-ledger/entityId))
+  (relation :credit-ledger-itonami/routeExecutedByMembrane
+    (:from :credit-ledger-itonami/CreditRoute)
+    (:to :credit-ledger-itonami/WasmMembrane)
+    (:foreign-key :credit-ledger-itonami/entityId))
 
-  (relation :credit-ledger/routeServesAccount
-    (:from :credit-ledger/CreditRoute)
-    (:to :credit-ledger/CreditAccount)
-    (:foreign-key :credit-ledger/entityId))
+  (relation :credit-ledger-itonami/sessionAuthenticatesAccount
+    (:from :credit-ledger-itonami/SiweSession)
+    (:to :credit-ledger-itonami/CreditAccount)
+    (:foreign-key :credit-ledger-itonami/entityId))
 
-  (relation :credit-ledger/registryIndexesMembrane
-    (:from :credit-ledger/KotobaRegistry)
-    (:to :credit-ledger/WasmMembrane)
-    (:foreign-key :credit-ledger/entityId))
+  (relation :credit-ledger-itonami/membraneRegisteredIn
+    (:from :credit-ledger-itonami/WasmMembrane)
+    (:to :credit-ledger-itonami/KotobaRegistry)
+    (:foreign-key :credit-ledger-itonami/entityId))
 
-  (action :credit-ledger/issue-stablecoin
-    (:target :credit-ledger/StablecoinIssuance)
+  (cross-relation :credit-ledger-itonami/creditLedgerItonamiToRepositoryAnchor
+    (:from :credit-ledger-itonami/CreditAccount)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :credit-ledger-itonami/repositoryAnchorId))
+
+  (cross-relation :credit-ledger-itonami/creditLedgerItonamiToCanonicalParent
+    (:from :credit-ledger-itonami/CreditAccount)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :credit-ledger-itonami/canonicalTargetId))
+
+  (action :credit-ledger-itonami/issue-stablecoin
+    (:target :credit-ledger-itonami/StablecoinIssuance)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mint new stablecoin tokens to a credit account via the MasterMinter contract."))
+    (:meaning "Creates a new stablecoin issuance record and mints USDC to the target credit account."))
 
-  (action :credit-ledger/authenticate-wallet
-    (:target :credit-ledger/SiweSession)
+  (action :credit-ledger-itonami/blacklist-account
+    (:target :credit-ledger-itonami/CreditAccount)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new SIWE session for wallet-based authentication to the credit ledger."))
+    (:meaning "Marks a credit account as blacklisted, preventing further issuance or transfers."))
 
-  (action :credit-ledger/publish-membrane
-    (:target :credit-ledger/WasmMembrane)
+  (action :credit-ledger-itonami/enable-route
+    (:target :credit-ledger-itonami/CreditRoute)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publish a compiled WASM membrane artifact with provenance and publication metadata."))
+    (:meaning "Toggles a credit route to enabled or disabled state."))
 
-  (action :credit-ledger/enable-route
-    (:target :credit-ledger/CreditRoute)
+  (action :credit-ledger-itonami/publish-membrane
+    (:target :credit-ledger-itonami/WasmMembrane)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Activate a credit ledger route for serving requests."))
+    (:meaning "Publishes a compiled WASM membrane artifact with provenance and egress policy."))
 
-  (action :credit-ledger/sync-registry
-    (:target :credit-ledger/KotobaRegistry)
+  (action :credit-ledger-itonami/sync-registry
+    (:target :credit-ledger-itonami/KotobaRegistry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Synchronize the Kotoba registry with the latest component definitions."))
+    (:meaning "Triggers a full registry synchronization to reconcile artifact counts and provenance."))
 
-  (action :credit-ledger/blacklist-account
-    (:target :credit-ledger/CreditAccount)
+  (action :credit-ledger-itonami/authenticate-wallet
+    (:target :credit-ledger-itonami/SiweSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface."))
+    (:meaning "Initiates or validates an EIP-4361 SIWE session for wallet authentication."))
 
 )
