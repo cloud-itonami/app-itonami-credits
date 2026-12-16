@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-credits under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,22 @@ export const objCreditAccount = defineObject({
   apiName: "CreditAccount",
   displayName: "Credit Account",
   pluralDisplayName: "Credit Accounts",
-  description: "A stablecoin-backed credit account tracked on the Itonami ledger, representing a wallet holder's issued balance.",
+  description: "A wallet-bound account holding stablecoin credit balance within the Itonami ledger.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     walletAddress: str(),
-    issuedBalance: dbl(),
-    lockedBalance: dbl(),
-    accountOpenedAt: ts(),
-    isBlacklisted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    balanceUsdc: dbl(),
+    blacklisted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,45 +153,22 @@ export const objStablecoinIssuance = defineObject({
   apiName: "StablecoinIssuance",
   displayName: "Stablecoin Issuance",
   pluralDisplayName: "Stablecoin Issuances",
-  description: "A minting event for the GCC stablecoin, tracked through the MasterMinter and MintController contracts.",
+  description: "A minting event that issues GCC stablecoin tokens to a credit account.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    issuanceTxHash: str(),
-    mintAmount: dbl(),
-    minterAddress: str(),
+    amountUsdc: dbl(),
     issuedAt: ts(),
-    isRescuable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSiweSession = defineObject({
-  apiName: "SiweSession",
-  displayName: "SIWE Session",
-  pluralDisplayName: "SIWE Sessions",
-  description: "A Sign-In with Ethereum session used for wallet authentication in the credits appview.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    nonce: str(),
-    chainId: int(),
-    issuedAt: ts(),
-    expiresAt: ts(),
-    isValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +178,48 @@ export const objWasmMembrane = defineObject({
   apiName: "WasmMembrane",
   displayName: "WASM Membrane",
   pluralDisplayName: "WASM Membranes",
-  description: "A compiled ClojureScript WASM membrane artifact used for credit ledger verification and SIWE validation.",
+  description: "A compiled ClojureScript WASM artifact published to the Kotoba registry for on-chain or edge execution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    membraneId: str(),
-    sourceCommit: str(),
-    buildTimestamp: ts(),
-    isPublished: bool(),
-    provenanceHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactName: str(),
+    publicationDigest: str(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSiweSession = defineObject({
+  apiName: "SiweSession",
+  displayName: "SIWE Session",
+  pluralDisplayName: "SIWE Sessions",
+  description: "An EIP-4361 Sign-In with Ethereum session used for wallet authentication.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    nonce: str(),
+    walletAddress: str(),
+    sessionActive: bool(),
+    expiresAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +229,23 @@ export const objCreditRoute = defineObject({
   apiName: "CreditRoute",
   displayName: "Credit Route",
   pluralDisplayName: "Credit Routes",
-  description: "A Cloudflare Worker route definition that maps HTTP paths to credit ledger operations.",
+  description: "A routing rule that governs how credit flows between accounts and membranes.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    routePath: str(),
-    handlerModule: str(),
-    isEnabled: bool(),
-    lastDeployedAt: ts(),
-    requestCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    routeName: str(),
+    enabled: bool(),
+    maxTransferUsdc: dbl(),
+    lastToggledAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,21 +255,23 @@ export const objKotobaRegistry = defineObject({
   apiName: "KotobaRegistry",
   displayName: "Kotoba Registry",
   pluralDisplayName: "Kotoba Registrys",
-  description: "The Kotoba TypeScript registry that indexes credit ledger components and their S-form specifications.",
+  description: "The central registry tracking published Kotoba S-form artifacts and their provenance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     registryVersion: str(),
-    componentCount: int(),
-    lastSyncedAt: ts(),
-    isLocked: bool(),
-    registryHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactCount: int(),
+    syncedAt: ts(),
+    syncSucceeded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -247,14 +300,60 @@ export const linkAccountHasIssuance = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkIssuanceRoutesThrough = defineLink({
+  apiName: "issuanceRoutesThrough",
+  one: {
+    object: objStablecoinIssuance,
+    metadata: {
+      apiName: "routes",
+      displayName: "routes",
+      pluralDisplayName: "routes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCreditRoute,
+    metadata: {
+      apiName: "issuance",
+      displayName: "issuance",
+      pluralDisplayName: "issuance",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRouteExecutedByMembrane = defineLink({
+  apiName: "routeExecutedByMembrane",
+  one: {
+    object: objCreditRoute,
+    metadata: {
+      apiName: "membranes",
+      displayName: "membranes",
+      pluralDisplayName: "membranes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmMembrane,
+    metadata: {
+      apiName: "route",
+      displayName: "route",
+      pluralDisplayName: "route",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
 export const linkSessionAuthenticatesAccount = defineLink({
   apiName: "sessionAuthenticatesAccount",
   one: {
     object: objSiweSession,
     metadata: {
-      apiName: "authenticatedAccounts",
-      displayName: "authenticatedAccounts",
-      pluralDisplayName: "authenticatedAccounts",
+      apiName: "accounts",
+      displayName: "accounts",
+      pluralDisplayName: "accounts",
       visibility: "NORMAL",
     },
   },
@@ -270,65 +369,19 @@ export const linkSessionAuthenticatesAccount = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMembraneVerifiesRoute = defineLink({
-  apiName: "membraneVerifiesRoute",
+export const linkMembraneRegisteredIn = defineLink({
+  apiName: "membraneRegisteredIn",
   one: {
     object: objWasmMembrane,
     metadata: {
-      apiName: "verifiedRoutes",
-      displayName: "verifiedRoutes",
-      pluralDisplayName: "verifiedRoutes",
+      apiName: "entries",
+      displayName: "entries",
+      pluralDisplayName: "entries",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCreditRoute,
-    metadata: {
-      apiName: "membrane",
-      displayName: "membrane",
-      pluralDisplayName: "membrane",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRouteServesAccount = defineLink({
-  apiName: "routeServesAccount",
-  one: {
-    object: objCreditRoute,
-    metadata: {
-      apiName: "servedAccounts",
-      displayName: "servedAccounts",
-      pluralDisplayName: "servedAccounts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCreditAccount,
-    metadata: {
-      apiName: "route",
-      displayName: "route",
-      pluralDisplayName: "route",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRegistryIndexesMembrane = defineLink({
-  apiName: "registryIndexesMembrane",
-  one: {
     object: objKotobaRegistry,
-    metadata: {
-      apiName: "indexedMembranes",
-      displayName: "indexedMembranes",
-      pluralDisplayName: "indexedMembranes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWasmMembrane,
     metadata: {
       apiName: "registry",
       displayName: "registry",
@@ -339,93 +392,63 @@ export const linkRegistryIndexesMembrane = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "creditLedgerItonamiToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "creditLedgerItonamiGovernedRecords",
+      displayName: "creditLedgerItonamiGovernedRecords",
+      pluralDisplayName: "creditLedgerItonamiGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCreditAccount,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "creditLedgerItonamiToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "creditLedgerItonamiDomainItems",
+      displayName: "creditLedgerItonamiDomainItems",
+      pluralDisplayName: "creditLedgerItonamiDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCreditAccount,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionIssueStablecoin = defineCreateObjectAction({
   objectType: objStablecoinIssuance,
   apiName: "issue-stablecoin",
   displayName: "Issue Stablecoin",
-  description: "Mint new stablecoin tokens to a credit account via the MasterMinter contract.",
+  description: "Creates a new stablecoin issuance record and mints USDC to the target credit account.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    issuanceTxHash: reqStr(),
-    mintAmount: reqDbl(),
-    minterAddress: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAuthenticateWallet = defineCreateObjectAction({
-  objectType: objSiweSession,
-  apiName: "authenticate-wallet",
-  displayName: "Authenticate Wallet",
-  description: "Create a new SIWE session for wallet-based authentication to the credit ledger.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    nonce: reqStr(),
-    chainId: reqInt(),
+    amountUsdc: reqDbl(),
     issuedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishMembrane = defineCreateObjectAction({
-  objectType: objWasmMembrane,
-  apiName: "publish-membrane",
-  displayName: "Publish Membrane",
-  description: "Publish a compiled WASM membrane artifact with provenance and publication metadata.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    membraneId: reqStr(),
-    sourceCommit: reqStr(),
-    buildTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEnableRoute = defineCreateObjectAction({
-  objectType: objCreditRoute,
-  apiName: "enable-route",
-  displayName: "Enable Route",
-  description: "Activate a credit ledger route for serving requests.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    routePath: reqStr(),
-    handlerModule: reqStr(),
-    isEnabled: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSyncRegistry = defineCreateObjectAction({
-  objectType: objKotobaRegistry,
-  apiName: "sync-registry",
-  displayName: "Sync Registry",
-  description: "Synchronize the Kotoba registry with the latest component definitions.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    registryVersion: reqStr(),
-    componentCount: reqInt(),
-    lastSyncedAt: reqTs(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +461,89 @@ export const actionBlacklistAccount = defineCreateObjectAction({
   objectType: objCreditAccount,
   apiName: "blacklist-account",
   displayName: "Blacklist Account",
-  description: "Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface.",
+  description: "Marks a credit account as blacklisted, preventing further issuance or transfers.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     walletAddress: reqStr(),
-    issuedBalance: reqDbl(),
-    lockedBalance: reqDbl(),
+    balanceUsdc: reqDbl(),
+    blacklisted: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEnableRoute = defineCreateObjectAction({
+  objectType: objCreditRoute,
+  apiName: "enable-route",
+  displayName: "Enable Credit Route",
+  description: "Toggles a credit route to enabled or disabled state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    routeName: reqStr(),
+    enabled: reqBool(),
+    maxTransferUsdc: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishMembrane = defineCreateObjectAction({
+  objectType: objWasmMembrane,
+  apiName: "publish-membrane",
+  displayName: "Publish WASM Membrane",
+  description: "Publishes a compiled WASM membrane artifact with provenance and egress policy.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactName: reqStr(),
+    publicationDigest: reqStr(),
+    publishedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncRegistry = defineCreateObjectAction({
+  objectType: objKotobaRegistry,
+  apiName: "sync-registry",
+  displayName: "Sync Kotoba Registry",
+  description: "Triggers a full registry synchronization to reconcile artifact counts and provenance.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    registryVersion: reqStr(),
+    artifactCount: reqInt(),
+    syncedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAuthenticateWallet = defineCreateObjectAction({
+  objectType: objSiweSession,
+  apiName: "authenticate-wallet",
+  displayName: "Authenticate Wallet",
+  description: "Initiates or validates an EIP-4361 SIWE session for wallet authentication.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    nonce: reqStr(),
+    walletAddress: reqStr(),
+    sessionActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

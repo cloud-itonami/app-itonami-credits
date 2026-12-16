@@ -18,31 +18,38 @@ import type {
 
 export namespace WasmMembrane {
   export type PropertyKeys =
-    | 'buildTimestamp'
+    | 'artifactName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'membraneId'
-    | 'provenanceHash'
-    | 'sourceCommit'
+    | 'ontologyVerificationState'
+    | 'publicationDigest'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly registry: $SingleLinkAccessor<KotobaRegistry>;
-    readonly verifiedRoutes: CreditRoute.ObjectSet;
+    readonly entries: KotobaRegistry.ObjectSet;
+    readonly route: $SingleLinkAccessor<CreditRoute>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'ArtifactName'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly artifactName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +83,27 @@ export namespace WasmMembrane {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MembraneId'
+     *   display name: 'PublicationDigest'
      */
-    readonly membraneId: $PropType['string'] | undefined;
+    readonly publicationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceHash'
+     *   display name: 'PublishedAt'
      */
-    readonly provenanceHash: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCommit'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceCommit: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +146,7 @@ export interface WasmMembrane extends $ObjectTypeDefinition {
     strictProps: WasmMembrane.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmMembrane';
-    description: 'A compiled ClojureScript WASM membrane artifact used for credit ledger verification and SIWE validation.';
+    description: 'A compiled ClojureScript WASM artifact published to the Kotoba registry for on-chain or edge execution.';
     displayName: 'WASM Membrane';
     icon: {
       type: 'blueprint';
@@ -148,14 +155,14 @@ export interface WasmMembrane extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registry: $ObjectMetadata.Link<KotobaRegistry, false>;
-      verifiedRoutes: $ObjectMetadata.Link<CreditRoute, true>;
+      entries: $ObjectMetadata.Link<KotobaRegistry, true>;
+      route: $ObjectMetadata.Link<CreditRoute, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +171,15 @@ export interface WasmMembrane extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'ArtifactName'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +213,27 @@ export interface WasmMembrane extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MembraneId'
+       *   display name: 'PublicationDigest'
        */
-      membraneId: $PropertyDef<'string', 'nullable', 'single'>;
+      publicationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceHash'
+       *   display name: 'PublishedAt'
        */
-      provenanceHash: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCommit'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceCommit: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

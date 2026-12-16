@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueStablecoin {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    amountUsdc: {
+      displayName: 'AmountUsdc';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,32 +53,26 @@ export namespace issueStablecoin {
       nullable: false;
       type: 'string';
     };
-    isRescuable: {
-      displayName: 'IsRescuable';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    issuanceTxHash: {
-      displayName: 'IssuanceTxHash';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     issuedAt: {
       displayName: 'IssuedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    mintAmount: {
-      displayName: 'MintAmount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
-    minterAddress: {
-      displayName: 'MinterAddress';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +92,13 @@ export namespace issueStablecoin {
   };
 
   /**
-   * Mint new stablecoin tokens to a credit account via the MasterMinter contract.
+   * Creates a new stablecoin issuance record and mints USDC to the target credit account.
    */
   export interface Params {
+    readonly amountUsdc: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +109,13 @@ export namespace issueStablecoin {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRescuable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly issuanceTxHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly mintAmount: ActionParam.PrimitiveType<'double'>;
-
-    readonly minterAddress: ActionParam.PrimitiveType<'string'>;
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace issueStablecoin {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mint new stablecoin tokens to a credit account via the MasterMinter contract.
+     * Creates a new stablecoin issuance record and mints USDC to the target credit account.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueStablecoin.Params,
@@ -132,29 +140,30 @@ export namespace issueStablecoin {
 }
 
 /**
- * Mint new stablecoin tokens to a credit account via the MasterMinter contract.
+ * Creates a new stablecoin issuance record and mints USDC to the target credit account.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"double">} amountUsdc
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRescuable]
- * @param {ActionParam.PrimitiveType<"string">} issuanceTxHash
- * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
- * @param {ActionParam.PrimitiveType<"double">} mintAmount
- * @param {ActionParam.PrimitiveType<"string">} minterAddress
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface issueStablecoin extends ActionDefinition<issueStablecoin.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueStablecoin';
-    description: 'Mint new stablecoin tokens to a credit account via the MasterMinter contract.';
+    description: 'Creates a new stablecoin issuance record and mints USDC to the target credit account.';
     displayName: 'Issue Stablecoin';
     modifiedEntities: {
       StablecoinIssuance: {

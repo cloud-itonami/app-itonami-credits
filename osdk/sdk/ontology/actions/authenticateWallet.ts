@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace authenticateWallet {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chainId: {
-      displayName: 'ChainId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,23 +53,29 @@ export namespace authenticateWallet {
       nullable: false;
       type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    isValid: {
-      displayName: 'IsValid';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     nonce: {
       displayName: 'Nonce';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sessionActive: {
+      displayName: 'SessionActive';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,13 +89,19 @@ export namespace authenticateWallet {
       nullable: false;
       type: 'string';
     };
+    walletAddress: {
+      displayName: 'WalletAddress';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Create a new SIWE session for wallet-based authentication to the credit ledger.
+   * Initiates or validates an EIP-4361 SIWE session for wallet authentication.
    */
   export interface Params {
-    readonly chainId: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +115,25 @@ export namespace authenticateWallet {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly isValid?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly nonce: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sessionActive: ActionParam.PrimitiveType<'boolean'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly walletAddress: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new SIWE session for wallet-based authentication to the credit ledger.
+     * Initiates or validates an EIP-4361 SIWE session for wallet authentication.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: authenticateWallet.Params,
@@ -132,29 +148,31 @@ export namespace authenticateWallet {
 }
 
 /**
- * Create a new SIWE session for wallet-based authentication to the credit ledger.
+ * Initiates or validates an EIP-4361 SIWE session for wallet authentication.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} chainId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [isValid]
  * @param {ActionParam.PrimitiveType<"string">} nonce
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} sessionActive
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} walletAddress
  */
 export interface authenticateWallet extends ActionDefinition<authenticateWallet.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'authenticateWallet';
-    description: 'Create a new SIWE session for wallet-based authentication to the credit ledger.';
+    description: 'Initiates or validates an EIP-4361 SIWE session for wallet authentication.';
     displayName: 'Authenticate Wallet';
     modifiedEntities: {
       SiweSession: {

@@ -17,30 +17,38 @@ import type {
 
 export namespace KotobaRegistry {
   export type PropertyKeys =
-    | 'componentCount'
+    | 'artifactCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLocked'
-    | 'lastSyncedAt'
-    | 'registryHash'
+    | 'ontologyVerificationState'
     | 'registryVersion'
+    | 'repositoryAnchorId'
+    | 'syncedAt'
+    | 'syncSucceeded'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly indexedMembranes: WasmMembrane.ObjectSet;
+    readonly registry: $SingleLinkAccessor<WasmMembrane>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentCount'
+     *   display name: 'ArtifactCount'
      */
-    readonly componentCount: $PropType['integer'] | undefined;
+    readonly artifactCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace KotobaRegistry {
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastSyncedAt'
-     */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RegistryHash'
-     */
-    readonly registryHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegistryVersion'
      */
     readonly registryVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncedAt'
+     */
+    readonly syncedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncSucceeded'
+     */
+    readonly syncSucceeded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
     strictProps: KotobaRegistry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaRegistry';
-    description: 'The Kotoba TypeScript registry that indexes credit ledger components and their S-form specifications.';
+    description: 'The central registry tracking published Kotoba S-form artifacts and their provenance.';
     displayName: 'Kotoba Registry';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      indexedMembranes: $ObjectMetadata.Link<WasmMembrane, true>;
+      registry: $ObjectMetadata.Link<WasmMembrane, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,15 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentCount'
+       *   display name: 'ArtifactCount'
        */
-      componentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      artifactCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'OntologyVerificationState'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastSyncedAt'
-       */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RegistryHash'
-       */
-      registryHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegistryVersion'
        */
       registryVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncedAt'
+       */
+      syncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncSucceeded'
+       */
+      syncSucceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

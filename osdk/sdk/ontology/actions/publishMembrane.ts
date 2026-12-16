@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishMembrane {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    artifactName: {
+      displayName: 'ArtifactName';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,28 +53,28 @@ export namespace publishMembrane {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    membraneId: {
-      displayName: 'MembraneId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    provenanceHash: {
-      displayName: 'ProvenanceHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceCommit: {
-      displayName: 'SourceCommit';
+    publicationDigest: {
+      displayName: 'PublicationDigest';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +92,12 @@ export namespace publishMembrane {
   };
 
   /**
-   * Publish a compiled WASM membrane artifact with provenance and publication metadata.
+   * Publishes a compiled WASM membrane artifact with provenance and egress policy.
    */
   export interface Params {
-    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly artifactName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +109,13 @@ export namespace publishMembrane {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly membraneId: ActionParam.PrimitiveType<'string'>;
+    readonly publicationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly provenanceHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly sourceCommit: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace publishMembrane {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish a compiled WASM membrane artifact with provenance and publication metadata.
+     * Publishes a compiled WASM membrane artifact with provenance and egress policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishMembrane.Params,
@@ -132,30 +140,31 @@ export namespace publishMembrane {
 }
 
 /**
- * Publish a compiled WASM membrane artifact with provenance and publication metadata.
+ * Publishes a compiled WASM membrane artifact with provenance and egress policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} artifactName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} membraneId
- * @param {ActionParam.PrimitiveType<"string">} [provenanceHash]
- * @param {ActionParam.PrimitiveType<"string">} sourceCommit
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} publicationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishMembrane extends ActionDefinition<publishMembrane.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishMembrane';
-    description: 'Publish a compiled WASM membrane artifact with provenance and publication metadata.';
-    displayName: 'Publish Membrane';
+    description: 'Publishes a compiled WASM membrane artifact with provenance and egress policy.';
+    displayName: 'Publish WASM Membrane';
     modifiedEntities: {
       WasmMembrane: {
         created: true;

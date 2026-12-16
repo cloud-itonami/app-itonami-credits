@@ -17,30 +17,32 @@ import type {
 
 export namespace SiweSession {
   export type PropertyKeys =
-    | 'chainId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'expiresAt'
     | 'governanceStatus'
-    | 'issuedAt'
-    | 'isValid'
     | 'nonce'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionActive'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'walletAddress';
 
   export interface Links {
-    readonly authenticatedAccounts: CreditAccount.ObjectSet;
+    readonly accounts: CreditAccount.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChainId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chainId: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +82,27 @@ export namespace SiweSession {
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
-     */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsValid'
-     */
-    readonly isValid: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'Nonce'
      */
     readonly nonce: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionActive'
+     */
+    readonly sessionActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +115,12 @@ export namespace SiweSession {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WalletAddress'
+     */
+    readonly walletAddress: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +151,7 @@ export interface SiweSession extends $ObjectTypeDefinition {
     strictProps: SiweSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SiweSession';
-    description: 'A Sign-In with Ethereum session used for wallet authentication in the credits appview.';
+    description: 'An EIP-4361 Sign-In with Ethereum session used for wallet authentication.';
     displayName: 'SIWE Session';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface SiweSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authenticatedAccounts: $ObjectMetadata.Link<CreditAccount, true>;
+      accounts: $ObjectMetadata.Link<CreditAccount, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,9 @@ export interface SiweSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChainId'
+       *   display name: 'CanonicalTargetId'
        */
-      chainId: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +217,27 @@ export interface SiweSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
-       */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsValid'
-       */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'Nonce'
        */
       nonce: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionActive'
+       */
+      sessionActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +250,12 @@ export interface SiweSession extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WalletAddress'
+       */
+      walletAddress: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SiweSession';
     status: 'ACTIVE';

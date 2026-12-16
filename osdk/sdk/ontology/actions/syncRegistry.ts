@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncRegistry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    componentCount: {
-      displayName: 'ComponentCount';
+    artifactCount: {
+      displayName: 'ArtifactCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,20 +53,8 @@ export namespace syncRegistry {
       nullable: false;
       type: 'string';
     };
-    isLocked: {
-      displayName: 'IsLocked';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    registryHash: {
-      displayName: 'RegistryHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -70,6 +64,24 @@ export namespace syncRegistry {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    syncedAt: {
+      displayName: 'SyncedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    syncSucceeded: {
+      displayName: 'SyncSucceeded';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,12 @@ export namespace syncRegistry {
   };
 
   /**
-   * Synchronize the Kotoba registry with the latest component definitions.
+   * Triggers a full registry synchronization to reconcile artifact counts and provenance.
    */
   export interface Params {
-    readonly componentCount: ActionParam.PrimitiveType<'integer'>;
+    readonly artifactCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +115,15 @@ export namespace syncRegistry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lastSyncedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly registryHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registryVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly syncedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly syncSucceeded?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace syncRegistry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Synchronize the Kotoba registry with the latest component definitions.
+     * Triggers a full registry synchronization to reconcile artifact counts and provenance.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncRegistry.Params,
@@ -132,30 +148,32 @@ export namespace syncRegistry {
 }
 
 /**
- * Synchronize the Kotoba registry with the latest component definitions.
+ * Triggers a full registry synchronization to reconcile artifact counts and provenance.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} componentCount
+ * @param {ActionParam.PrimitiveType<"integer">} artifactCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastSyncedAt
- * @param {ActionParam.PrimitiveType<"string">} [registryHash]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} registryVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} syncedAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [syncSucceeded]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncRegistry extends ActionDefinition<syncRegistry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncRegistry';
-    description: 'Synchronize the Kotoba registry with the latest component definitions.';
-    displayName: 'Sync Registry';
+    description: 'Triggers a full registry synchronization to reconcile artifact counts and provenance.';
+    displayName: 'Sync Kotoba Registry';
     modifiedEntities: {
       KotobaRegistry: {
         created: true;

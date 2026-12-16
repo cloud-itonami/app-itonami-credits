@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { StablecoinIssuance } from './StablecoinIssuance.js';
 import type { WasmMembrane } from './WasmMembrane.js';
-import type { CreditAccount } from './CreditAccount.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,33 @@ import type {
 
 export namespace CreditRoute {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'enabled'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'handlerModule'
-    | 'isEnabled'
-    | 'lastDeployedAt'
-    | 'requestCount'
-    | 'routePath'
+    | 'lastToggledAt'
+    | 'maxTransferUsdc'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routeName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly membrane: $SingleLinkAccessor<WasmMembrane>;
-    readonly servedAccounts: CreditAccount.ObjectSet;
+    readonly issuance: $SingleLinkAccessor<StablecoinIssuance>;
+    readonly membranes: WasmMembrane.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +57,12 @@ export namespace CreditRoute {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Enabled'
+     */
+    readonly enabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +84,33 @@ export namespace CreditRoute {
     /**
      *   property status: active
      *
-     *   display name: 'HandlerModule'
+     *   display name: 'LastToggledAt'
      */
-    readonly handlerModule: $PropType['string'] | undefined;
+    readonly lastToggledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'MaxTransferUsdc'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly maxTransferUsdc: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requestCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoutePath'
+     *   display name: 'RouteName'
      */
-    readonly routePath: $PropType['string'] | undefined;
+    readonly routeName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface CreditRoute extends $ObjectTypeDefinition {
     strictProps: CreditRoute.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CreditRoute';
-    description: 'A Cloudflare Worker route definition that maps HTTP paths to credit ledger operations.';
+    description: 'A routing rule that governs how credit flows between accounts and membranes.';
     displayName: 'Credit Route';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface CreditRoute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      membrane: $ObjectMetadata.Link<WasmMembrane, false>;
-      servedAccounts: $ObjectMetadata.Link<CreditAccount, true>;
+      issuance: $ObjectMetadata.Link<StablecoinIssuance, false>;
+      membranes: $ObjectMetadata.Link<WasmMembrane, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,6 +193,12 @@ export interface CreditRoute extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Enabled'
+       */
+      enabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +220,33 @@ export interface CreditRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HandlerModule'
+       *   display name: 'LastToggledAt'
        */
-      handlerModule: $PropertyDef<'string', 'nullable', 'single'>;
+      lastToggledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'MaxTransferUsdc'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      maxTransferUsdc: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      requestCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoutePath'
+       *   display name: 'RouteName'
        */
-      routePath: $PropertyDef<'string', 'nullable', 'single'>;
+      routeName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

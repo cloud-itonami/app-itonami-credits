@@ -2,7 +2,7 @@
   "actionTypes": {
     "authenticate-wallet": {
       "apiName": "authenticate-wallet",
-      "description": "Create a new SIWE session for wallet-based authentication to the credit ledger.",
+      "description": "Initiates or validates an EIP-4361 SIWE session for wallet authentication.",
       "displayName": "Authenticate Wallet",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "chainId": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ChainId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,30 +118,39 @@
             }
           }
         },
-        "isValid": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsValid",
-          "required": false,
-          "typeClasses": []
-        },
-        "issuedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "IssuedAt",
-          "required": true,
-          "typeClasses": []
-        },
         "nonce": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "Nonce",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SessionActive",
           "required": true,
           "typeClasses": []
         },
@@ -162,6 +171,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "walletAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WalletAddress",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.authenticate-wallet",
@@ -169,7 +187,7 @@
     },
     "blacklist-account": {
       "apiName": "blacklist-account",
-      "description": "Add a credit account to the blacklist per FiatTokenV1 Blacklistable interface.",
+      "description": "Marks a credit account as blacklisted, preventing further issuance or transfers.",
       "displayName": "Blacklist Account",
       "operations": [
         {
@@ -178,12 +196,30 @@
         }
       ],
       "parameters": {
-        "accountOpenedAt": {
+        "balanceUsdc": {
           "dataType": {
-            "type": "timestamp"
+            "type": "double"
           },
           "description": "",
-          "displayName": "AccountOpenedAt",
+          "displayName": "BalanceUsdc",
+          "required": true,
+          "typeClasses": []
+        },
+        "blacklisted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Blacklisted",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -276,31 +312,22 @@
             }
           }
         },
-        "isBlacklisted": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsBlacklisted",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "issuedBalance": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IssuedBalance",
-          "required": true,
-          "typeClasses": []
-        },
-        "lockedBalance": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "LockedBalance",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,8 +363,8 @@
     },
     "enable-route": {
       "apiName": "enable-route",
-      "description": "Activate a credit ledger route for serving requests.",
-      "displayName": "Enable Route",
+      "description": "Toggles a credit route to enabled or disabled state.",
+      "displayName": "Enable Credit Route",
       "operations": [
         {
           "objectTypeApiName": "CreditRoute",
@@ -345,6 +372,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -360,6 +396,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "enabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Enabled",
           "required": true,
           "typeClasses": []
         },
@@ -434,48 +479,48 @@
             }
           }
         },
-        "handlerModule": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "HandlerModule",
-          "required": true,
-          "typeClasses": []
-        },
-        "isEnabled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsEnabled",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastDeployedAt": {
+        "lastToggledAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastDeployedAt",
+          "displayName": "LastToggledAt",
           "required": false,
           "typeClasses": []
         },
-        "requestCount": {
+        "maxTransferUsdc": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "RequestCount",
-          "required": false,
+          "displayName": "MaxTransferUsdc",
+          "required": true,
           "typeClasses": []
         },
-        "routePath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoutePath",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "routeName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RouteName",
           "required": true,
           "typeClasses": []
         },
@@ -503,7 +548,7 @@
     },
     "issue-stablecoin": {
       "apiName": "issue-stablecoin",
-      "description": "Mint new stablecoin tokens to a credit account via the MasterMinter contract.",
+      "description": "Creates a new stablecoin issuance record and mints USDC to the target credit account.",
       "displayName": "Issue Stablecoin",
       "operations": [
         {
@@ -512,6 +557,24 @@
         }
       ],
       "parameters": {
+        "amountUsdc": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AmountUsdc",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,48 +664,39 @@
             }
           }
         },
-        "isRescuable": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsRescuable",
-          "required": false,
-          "typeClasses": []
-        },
-        "issuanceTxHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IssuanceTxHash",
-          "required": true,
-          "typeClasses": []
-        },
         "issuedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "IssuedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "mintAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "MintAmount",
           "required": true,
           "typeClasses": []
         },
-        "minterAddress": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MinterAddress",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -670,8 +724,8 @@
     },
     "publish-membrane": {
       "apiName": "publish-membrane",
-      "description": "Publish a compiled WASM membrane artifact with provenance and publication metadata.",
-      "displayName": "Publish Membrane",
+      "description": "Publishes a compiled WASM membrane artifact with provenance and egress policy.",
+      "displayName": "Publish WASM Membrane",
       "operations": [
         {
           "objectTypeApiName": "WasmMembrane",
@@ -679,13 +733,22 @@
         }
       ],
       "parameters": {
-        "buildTimestamp": {
+        "artifactName": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BuildTimestamp",
+          "displayName": "ArtifactName",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -777,40 +840,40 @@
             }
           }
         },
-        "isPublished": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "membraneId": {
+        "publicationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MembraneId",
+          "displayName": "PublicationDigest",
           "required": true,
           "typeClasses": []
         },
-        "provenanceHash": {
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProvenanceHash",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "sourceCommit": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceCommit",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -837,8 +900,8 @@
     },
     "sync-registry": {
       "apiName": "sync-registry",
-      "description": "Synchronize the Kotoba registry with the latest component definitions.",
-      "displayName": "Sync Registry",
+      "description": "Triggers a full registry synchronization to reconcile artifact counts and provenance.",
+      "displayName": "Sync Kotoba Registry",
       "operations": [
         {
           "objectTypeApiName": "KotobaRegistry",
@@ -846,13 +909,22 @@
         }
       ],
       "parameters": {
-        "componentCount": {
+        "artifactCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ComponentCount",
+          "displayName": "ArtifactCount",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -944,30 +1016,12 @@
             }
           }
         },
-        "isLocked": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsLocked",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastSyncedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "registryHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RegistryHash",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -977,6 +1031,33 @@
           },
           "description": "",
           "displayName": "RegistryVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "syncSucceeded": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SyncSucceeded",
+          "required": false,
+          "typeClasses": []
+        },
+        "syncedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SyncedAt",
           "required": true,
           "typeClasses": []
         },
@@ -1005,117 +1086,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-credits under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CreditAccount": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1141,12 +1214,21 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "route",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "route",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CreditRoute.route-serves-account.CreditAccount",
-          "objectTypeApiName": "CreditRoute",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.credit-ledger-itonami-to-repository-anchor.CreditAccount",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.credit-ledger-itonami-to-canonical-parent.CreditAccount",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1154,7 +1236,7 @@
         "aliases": [],
         "apiName": "CreditAccount",
         "datasources": [],
-        "description": "A stablecoin-backed credit account tracked on the Itonami ledger, representing a wallet holder's issued balance.",
+        "description": "A wallet-bound account holding stablecoin credit balance within the Itonami ledger.",
         "displayName": "Credit Account",
         "icon": {
           "color": "#2D72D2",
@@ -1164,12 +1246,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "accountOpenedAt": {
+          "balanceUsdc": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "AccountOpenedAt",
-            "rid": "ri.CreditAccount.accountOpenedAt",
+            "displayName": "BalanceUsdc",
+            "rid": "ri.CreditAccount.balanceUsdc",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "blacklisted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Blacklisted",
+            "rid": "ri.CreditAccount.blacklisted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CreditAccount.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1236,36 +1342,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isBlacklisted": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsBlacklisted",
-            "rid": "ri.CreditAccount.isBlacklisted",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CreditAccount.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issuedBalance": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "IssuedBalance",
-            "rid": "ri.CreditAccount.issuedBalance",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lockedBalance": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "LockedBalance",
-            "rid": "ri.CreditAccount.lockedBalance",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CreditAccount.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1318,7 +1412,7 @@
     "CreditRoute": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1327,20 +1421,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "membrane",
+          "apiName": "issuance",
           "cardinality": "ONE",
-          "displayName": "membrane",
+          "displayName": "issuance",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WasmMembrane.membrane-verifies-route.CreditRoute",
-          "objectTypeApiName": "WasmMembrane",
+          "linkTypeRid": "ri.StablecoinIssuance.issuance-routes-through.CreditRoute",
+          "objectTypeApiName": "StablecoinIssuance",
           "status": "ACTIVE"
         },
         {
-          "apiName": "servedAccounts",
+          "apiName": "membranes",
           "cardinality": "MANY",
-          "displayName": "servedAccounts",
-          "linkTypeRid": "ri.CreditRoute.route-serves-account.CreditAccount",
-          "objectTypeApiName": "CreditAccount",
+          "displayName": "membranes",
+          "linkTypeRid": "ri.CreditRoute.route-executed-by-membrane.WasmMembrane",
+          "objectTypeApiName": "WasmMembrane",
           "status": "ACTIVE"
         }
       ],
@@ -1348,7 +1442,7 @@
         "aliases": [],
         "apiName": "CreditRoute",
         "datasources": [],
-        "description": "A Cloudflare Worker route definition that maps HTTP paths to credit ledger operations.",
+        "description": "A routing rule that governs how credit flows between accounts and membranes.",
         "displayName": "Credit Route",
         "icon": {
           "color": "#2D72D2",
@@ -1358,6 +1452,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CreditRoute.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1376,6 +1482,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.CreditRoute.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "enabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Enabled",
+            "rid": "ri.CreditRoute.enabled",
             "status": {
               "type": "active"
             },
@@ -1418,60 +1536,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "handlerModule": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "HandlerModule",
-            "rid": "ri.CreditRoute.handlerModule",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isEnabled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsEnabled",
-            "rid": "ri.CreditRoute.isEnabled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastDeployedAt": {
+          "lastToggledAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastDeployedAt",
-            "rid": "ri.CreditRoute.lastDeployedAt",
+            "displayName": "LastToggledAt",
+            "rid": "ri.CreditRoute.lastToggledAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestCount": {
+          "maxTransferUsdc": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "RequestCount",
-            "rid": "ri.CreditRoute.requestCount",
+            "displayName": "MaxTransferUsdc",
+            "rid": "ri.CreditRoute.maxTransferUsdc",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "routePath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoutePath",
-            "rid": "ri.CreditRoute.routePath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CreditRoute.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CreditRoute.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routeName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RouteName",
+            "rid": "ri.CreditRoute.routeName",
             "status": {
               "type": "active"
             },
@@ -1512,7 +1630,7 @@
     "KotobaRegistry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1521,10 +1639,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "indexedMembranes",
-          "cardinality": "MANY",
-          "displayName": "indexedMembranes",
-          "linkTypeRid": "ri.KotobaRegistry.registry-indexes-membrane.WasmMembrane",
+          "apiName": "registry",
+          "cardinality": "ONE",
+          "displayName": "registry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WasmMembrane.membrane-registered-in.KotobaRegistry",
           "objectTypeApiName": "WasmMembrane",
           "status": "ACTIVE"
         }
@@ -1533,7 +1652,7 @@
         "aliases": [],
         "apiName": "KotobaRegistry",
         "datasources": [],
-        "description": "The Kotoba TypeScript registry that indexes credit ledger components and their S-form specifications.",
+        "description": "The central registry tracking published Kotoba S-form artifacts and their provenance.",
         "displayName": "Kotoba Registry",
         "icon": {
           "color": "#2D72D2",
@@ -1543,12 +1662,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "componentCount": {
+          "artifactCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ComponentCount",
-            "rid": "ri.KotobaRegistry.componentCount",
+            "displayName": "ArtifactCount",
+            "rid": "ri.KotobaRegistry.artifactCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaRegistry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1615,36 +1746,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLocked": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsLocked",
-            "rid": "ri.KotobaRegistry.isLocked",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastSyncedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.KotobaRegistry.lastSyncedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "registryHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RegistryHash",
-            "rid": "ri.KotobaRegistry.registryHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaRegistry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1657,6 +1764,42 @@
             },
             "displayName": "RegistryVersion",
             "rid": "ri.KotobaRegistry.registryVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaRegistry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncSucceeded": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SyncSucceeded",
+            "rid": "ri.KotobaRegistry.syncSucceeded",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SyncedAt",
+            "rid": "ri.KotobaRegistry.syncedAt",
             "status": {
               "type": "active"
             },
@@ -1697,7 +1840,7 @@
     "SiweSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1706,9 +1849,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "authenticatedAccounts",
+          "apiName": "accounts",
           "cardinality": "MANY",
-          "displayName": "authenticatedAccounts",
+          "displayName": "accounts",
           "linkTypeRid": "ri.SiweSession.session-authenticates-account.CreditAccount",
           "objectTypeApiName": "CreditAccount",
           "status": "ACTIVE"
@@ -1718,7 +1861,7 @@
         "aliases": [],
         "apiName": "SiweSession",
         "datasources": [],
-        "description": "A Sign-In with Ethereum session used for wallet authentication in the credits appview.",
+        "description": "An EIP-4361 Sign-In with Ethereum session used for wallet authentication.",
         "displayName": "SIWE Session",
         "icon": {
           "color": "#2D72D2",
@@ -1728,12 +1871,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "chainId": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ChainId",
-            "rid": "ri.SiweSession.chainId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SiweSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1812,36 +1955,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isValid": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsValid",
-            "rid": "ri.SiweSession.isValid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "issuedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "IssuedAt",
-            "rid": "ri.SiweSession.issuedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "nonce": {
             "dataType": {
               "type": "string"
             },
             "displayName": "Nonce",
             "rid": "ri.SiweSession.nonce",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SiweSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SiweSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SessionActive",
+            "rid": "ri.SiweSession.sessionActive",
             "status": {
               "type": "active"
             },
@@ -1871,6 +2026,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "walletAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WalletAddress",
+            "rid": "ri.SiweSession.walletAddress",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SiweSession",
@@ -1882,7 +2049,7 @@
     "StablecoinIssuance": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1898,13 +2065,21 @@
           "linkTypeRid": "ri.CreditAccount.account-has-issuance.StablecoinIssuance",
           "objectTypeApiName": "CreditAccount",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "routes",
+          "cardinality": "MANY",
+          "displayName": "routes",
+          "linkTypeRid": "ri.StablecoinIssuance.issuance-routes-through.CreditRoute",
+          "objectTypeApiName": "CreditRoute",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "StablecoinIssuance",
         "datasources": [],
-        "description": "A minting event for the GCC stablecoin, tracked through the MasterMinter and MintController contracts.",
+        "description": "A minting event that issues GCC stablecoin tokens to a credit account.",
         "displayName": "Stablecoin Issuance",
         "icon": {
           "color": "#2D72D2",
@@ -1914,6 +2089,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "amountUsdc": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AmountUsdc",
+            "rid": "ri.StablecoinIssuance.amountUsdc",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StablecoinIssuance.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1974,30 +2173,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRescuable": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsRescuable",
-            "rid": "ri.StablecoinIssuance.isRescuable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "issuanceTxHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IssuanceTxHash",
-            "rid": "ri.StablecoinIssuance.issuanceTxHash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "issuedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2010,24 +2185,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mintAmount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "MintAmount",
-            "rid": "ri.StablecoinIssuance.mintAmount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StablecoinIssuance.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "minterAddress": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MinterAddress",
-            "rid": "ri.StablecoinIssuance.minterAddress",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StablecoinIssuance.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.StablecoinIssuance.statusLabel",
             "status": {
               "type": "active"
             },
@@ -2068,7 +2255,7 @@
     "WasmMembrane": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2077,19 +2264,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "verifiedRoutes",
-          "cardinality": "MANY",
-          "displayName": "verifiedRoutes",
-          "linkTypeRid": "ri.WasmMembrane.membrane-verifies-route.CreditRoute",
+          "apiName": "route",
+          "cardinality": "ONE",
+          "displayName": "route",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CreditRoute.route-executed-by-membrane.WasmMembrane",
           "objectTypeApiName": "CreditRoute",
           "status": "ACTIVE"
         },
         {
-          "apiName": "registry",
-          "cardinality": "ONE",
-          "displayName": "registry",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaRegistry.registry-indexes-membrane.WasmMembrane",
+          "apiName": "entries",
+          "cardinality": "MANY",
+          "displayName": "entries",
+          "linkTypeRid": "ri.WasmMembrane.membrane-registered-in.KotobaRegistry",
           "objectTypeApiName": "KotobaRegistry",
           "status": "ACTIVE"
         }
@@ -2098,7 +2285,7 @@
         "aliases": [],
         "apiName": "WasmMembrane",
         "datasources": [],
-        "description": "A compiled ClojureScript WASM membrane artifact used for credit ledger verification and SIWE validation.",
+        "description": "A compiled ClojureScript WASM artifact published to the Kotoba registry for on-chain or edge execution.",
         "displayName": "WASM Membrane",
         "icon": {
           "color": "#2D72D2",
@@ -2108,12 +2295,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildTimestamp": {
+          "artifactName": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.WasmMembrane.buildTimestamp",
+            "displayName": "ArtifactName",
+            "rid": "ri.WasmMembrane.artifactName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WasmMembrane.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2180,48 +2379,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.WasmMembrane.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WasmMembrane.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "membraneId": {
+          "publicationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MembraneId",
-            "rid": "ri.WasmMembrane.membraneId",
+            "displayName": "PublicationDigest",
+            "rid": "ri.WasmMembrane.publicationDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provenanceHash": {
+          "publishedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "ProvenanceHash",
-            "rid": "ri.WasmMembrane.provenanceHash",
+            "displayName": "PublishedAt",
+            "rid": "ri.WasmMembrane.publishedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceCommit": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceCommit",
-            "rid": "ri.WasmMembrane.sourceCommit",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WasmMembrane.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2457,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "creditLedgerItonamiGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "creditLedgerItonamiGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.credit-ledger-itonami-to-repository-anchor.CreditAccount",
+          "objectTypeApiName": "CreditAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "creditLedgerItonamiDomainItems",
+          "cardinality": "MANY",
+          "displayName": "creditLedgerItonamiDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.credit-ledger-itonami-to-canonical-parent.CreditAccount",
+          "objectTypeApiName": "CreditAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiCredits",
-    "description": "Ontology for the Itonami credit ledger domain covering stablecoin issuance, SIWE authentication, WASM membrane verification, and credit balance tracking across Cloudflare Worker appviews.",
+    "description": "Governed ontology for the Itonami credit ledger covering stablecoin issuance, WASM membranes, SIWE sessions, credit routes, and the Kotoba registry.",
     "displayName": "Itonami Credit Ledger Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-credits-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
